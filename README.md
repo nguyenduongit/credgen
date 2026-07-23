@@ -6,11 +6,19 @@ CLI sinh username/password **xác định (deterministic)** từ tên tài kho�
 - Password: 16 ký tự (đảm bảo có chữ hoa, chữ thường, số, ký tự đặc biệt)
 - Tên tài khoản có dấu tiếng Việt sẽ tự động được chuẩn hoá (bỏ dấu, viết thường)
 
-## Cài đặt nhanh (Linux/macOS)
+## Cài đặt nhanh
 
+**Linux / macOS:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nguyenduongit/credgen/main/install.sh | sh
 ```
+
+**Windows (PowerShell):**
+```powershell
+iwr https://raw.githubusercontent.com/nguyenduongit/credgen/main/install.ps1 -useb | iex
+```
+
+Script tự tải bản build sẵn (binary) tương ứng OS từ [GitHub Releases](https://github.com/nguyenduongit/credgen/releases) — không cần cài Rust hay build gì cả.
 
 ## Chạy thủ công từ mã nguồn
 

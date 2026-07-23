@@ -1,39 +1,66 @@
 #!/bin/sh
 set -e
 
-REPO="https://github.com/nguyenduongit/credgen.git"
+REPO_OWNER="nguyenduongit"
+REPO_NAME="credgen"
 INSTALL_DIR="${CREDGEN_INSTALL_DIR:-$HOME/.local/bin}"
-TMP_DIR="$(mktemp -d)"
 
-cleanup() {
-  rm -rf "$TMP_DIR"
+detect_asset() {
+  os="$(uname -s)"
+  arch="$(uname -m)"
+  case "$os" in
+    Linux)
+      echo "credgen-linux-x86_64" ;;
+    Darwin)
+      case "$arch" in
+        arm64) echo "credgen-macos-arm64" ;;
+        *)     echo "credgen-macos-x86_64" ;;
+      esac
+      ;;
+    *)
+      echo "" ;;
+  esac
 }
-trap cleanup EXIT
 
-echo "==> Kiểm tra Rust/Cargo..."
-if ! command -v cargo >/dev/null 2>&1; then
-  echo "Lỗi: cần có 'cargo' (Rust) để build. Cài Rust tại: https://www.rust-lang.org/tools/install"
-  exit 1
-fi
+install_from_release() {
+  asset="$1"
+  latest_url="https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/latest/download/${asset}"
+  echo "==> Đang tải bản build sẵn: $asset"
+  mkdir -p "$INSTALL_DIR"
+  if curl -fsSL "$latest_url" -o "$INSTALL_DIR/credgen" 2>/dev/null; then
+    chmod +x "$INSTALL_DIR/credgen"
+    return 0
+  fi
+  return 1
+}
 
-echo "==> Tải mã nguồn credgen..."
-if command -v git >/dev/null 2>&1; then
-  git clone --depth 1 "$REPO" "$TMP_DIR/credgen" >/dev/null 2>&1
+install_from_source() {
+  echo "==> Không có bản build sẵn phù hợp, build từ mã nguồn..."
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "Lỗi: cần 'cargo' (Rust) để build từ mã nguồn. Cài tại: https://www.rust-lang.org/tools/install"
+    exit 1
+  fi
+  if ! command -v git >/dev/null 2>&1; then
+    echo "Lỗi: cần 'git' để tải mã nguồn."
+    exit 1
+  fi
+  tmp_dir="$(mktemp -d)"
+  trap 'rm -rf "$tmp_dir"' EXIT
+  git clone --depth 1 "https://github.com/${REPO_OWNER}/${REPO_NAME}.git" "$tmp_dir/credgen" >/dev/null 2>&1
+  cd "$tmp_dir/credgen"
+  cargo build --release --quiet
+  mkdir -p "$INSTALL_DIR"
+  cp target/release/credgen "$INSTALL_DIR/credgen"
+  chmod +x "$INSTALL_DIR/credgen"
+}
+
+asset="$(detect_asset)"
+if [ -n "$asset" ] && install_from_release "$asset"; then
+  echo "✅ Đã cài (bản build sẵn) vào: $INSTALL_DIR/credgen"
 else
-  echo "Lỗi: cần có 'git' để tải mã nguồn."
-  exit 1
+  install_from_source
+  echo "✅ Đã cài (build từ mã nguồn) vào: $INSTALL_DIR/credgen"
 fi
-
-echo "==> Build (release)..."
-cd "$TMP_DIR/credgen"
-cargo build --release --quiet
-
-mkdir -p "$INSTALL_DIR"
-cp target/release/credgen "$INSTALL_DIR/credgen"
-chmod +x "$INSTALL_DIR/credgen"
-
-echo ""
-echo "✅ Đã cài credgen vào: $INSTALL_DIR/credgen"
 
 case ":$PATH:" in
   *":$INSTALL_DIR:"*)
@@ -43,7 +70,5 @@ case ":$PATH:" in
     echo "⚠️  $INSTALL_DIR chưa có trong PATH."
     echo "   Thêm dòng sau vào ~/.bashrc hoặc ~/.zshrc rồi mở terminal mới:"
     echo "   export PATH=\"$INSTALL_DIR:\$PATH\""
-    echo ""
-    echo "   Hoặc chạy trực tiếp: $INSTALL_DIR/credgen"
     ;;
 esac
