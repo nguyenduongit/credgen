@@ -1,0 +1,19 @@
+[package]
+name = "credgen"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "credgen"
+path = "src/main.rs"
+
+[dependencies]
+argon2 = "0.5"
+deunicode = "1"
+rpassword = "=7.2.0"
+base64ct = "=1.6.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
