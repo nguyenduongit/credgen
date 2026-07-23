@@ -15,9 +15,10 @@ Invoke-WebRequest -Uri $Url -OutFile $DestPath -UseBasicParsing
 Write-Host "Da cai vao: $DestPath"
 
 if ($env:Path -notlike "*$InstallDir*") {
-    Write-Host "Them $InstallDir vao PATH..."
-    [Environment]::SetEnvironmentVariable("Path", "$InstallDir;$env:Path", "User")
-    Write-Host "Mo lai terminal roi go: credgen"
-} else {
-    Write-Host "Chay ngay bang lenh: credgen"
+    $env:Path = "$InstallDir;$env:Path"
 }
+
+Write-Host ""
+Write-Host "==> Chay chuong trinh ngay bay gio..."
+Write-Host ""
+& $DestPath

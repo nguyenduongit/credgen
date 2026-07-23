@@ -63,12 +63,14 @@ else
 fi
 
 case ":$PATH:" in
-  *":$INSTALL_DIR:"*)
-    echo "Chạy ngay bằng lệnh: credgen"
-    ;;
+  *":$INSTALL_DIR:"*) : ;;
   *)
-    echo "⚠️  $INSTALL_DIR chưa có trong PATH."
-    echo "   Thêm dòng sau vào ~/.bashrc hoặc ~/.zshrc rồi mở terminal mới:"
-    echo "   export PATH=\"$INSTALL_DIR:\$PATH\""
+    echo "(Đã cài vào $INSTALL_DIR — nếu muốn gõ 'credgen' từ lần sau,"
+    echo " thêm dòng này vào ~/.zshrc hoặc ~/.bashrc: export PATH=\"$INSTALL_DIR:\$PATH\")"
     ;;
 esac
+
+echo ""
+echo "==> Chạy chương trình ngay bây giờ..."
+echo ""
+exec "$INSTALL_DIR/credgen" < /dev/tty
